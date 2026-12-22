@@ -84,6 +84,13 @@
             border-color: #f59e0b;
             transform: scale(1.08);
         }
+        .score-btn.active {
+            background: linear-gradient(135deg, #fef3c7, #fed7aa);
+            border-color: #f59e0b;
+            color: #9a3412;
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
+        }
     </style>
 </head>
 <body class="min-h-screen font-sans antialiased pb-28 md:pb-12">
@@ -98,6 +105,11 @@
             </h1>
 
             <div class="flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-end">
+                <button onclick="openIdentityModal()" id="btn-identity"
+                    class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
+                    <span id="header-identity-emoji">👤</span>
+                    <span id="header-identity-name" class="max-w-[90px] truncate">¿Quién eres?</span>
+                </button>
                 <button onclick="shareToWhatsApp()"
                     class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-semibold transition active:scale-95">
                     <i data-lucide="share-2" class="w-4 h-4"></i>
@@ -149,7 +161,7 @@
                 <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5 relative z-10">
                     <div class="relative shrink-0">
                         <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-br from-amber-400 via-orange-400 to-pink-400 p-1 shadow-lg shadow-orange-500/20 animate-float">
-                            <div id="hero-emoji" class="w-full h-full rounded-[20px] bg-white flex items-center justify-center text-5xl sm:text-6xl">
+                            <div id="hero-emoji" class="w-full h-full rounded-[20px] bg-white flex items-center justify-center text-5xl sm:text-6xl overflow-hidden">
                                 ❓
                             </div>
                         </div>
@@ -220,9 +232,14 @@
                     <h2 class="font-display text-2xl font-bold text-slate-900 flex items-center gap-2">
                         <span>🏆</span> Ranking de la Patata
                     </h2>
-                    <p class="text-xs sm:text-sm text-slate-500">Quien más patatea se lleva la corona de <strong class="text-amber-600">Mr. Potato</strong> 👑</p>
+                    <p class="text-xs sm:text-sm text-slate-500">El #1 se corona como el auténtico <strong class="text-amber-600">Mr. Potato</strong>.</p>
                 </div>
-                <span id="members-count-badge" class="w-fit text-xs bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full font-semibold shadow-sm">0 amigos</span>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full font-medium shadow-sm" id="members-count-badge">0 amigos</span>
+                    <button onclick="openMemberModal()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-800 text-xs font-bold transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Añadir
+                    </button>
+                </div>
             </div>
 
             <div id="ranking-container" class="space-y-3"></div>
@@ -232,35 +249,37 @@
         <!-- PESTAÑA 3: MURO DE LA VERGÜENZA           -->
         <!-- ========================================= -->
         <section id="tab-wall" class="tab-panel space-y-5">
-            <div class="flex items-center justify-between gap-2">
-                <h2 class="font-display text-2xl font-bold text-slate-900 flex items-center gap-2">
-                    <span>📜</span> Muro de la Vergüenza
-                </h2>
-                <span id="wall-count-badge" class="text-xs bg-white border border-slate-200 text-slate-600 px-3 py-1 rounded-full font-semibold shadow-sm">0 registros</span>
-            </div>
+            <div class="flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-display text-2xl font-bold text-slate-900 flex items-center gap-2">
+                        <span>📜</span> Muro de la Vergüenza
+                    </h2>
+                    <span id="wall-count-badge" class="text-xs bg-white border border-slate-200 text-slate-600 px-3 py-1 rounded-full font-medium shadow-sm">0 registros</span>
+                </div>
 
-            <div class="glass-card rounded-2xl p-3 flex flex-col sm:flex-row gap-2.5">
-                <select id="filter-member" onchange="renderFeed()" class="w-full sm:w-64 bg-slate-50 border border-slate-200 text-slate-700 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-amber-500 focus:bg-white transition">
-                    <option value="all">Todos los amigos</option>
-                </select>
-                <div class="flex-1 relative">
-                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                    <input type="text" id="search-wall" oninput="renderFeed()" placeholder="Buscar frase o amigo..."
-                        class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-500 focus:bg-white transition">
+                <div class="glass-card rounded-2xl p-3 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                    <div class="sm:col-span-8 relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="search-wall" oninput="renderFeed()" placeholder="Buscar frase, cosa o amigo..."
+                            class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-500 focus:bg-white transition">
+                    </div>
+                    <select id="filter-member" onchange="renderFeed()" class="sm:col-span-4 bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-amber-500 focus:bg-white">
+                        <option value="all">Todos los amigos</option>
+                    </select>
                 </div>
             </div>
 
-            <div id="feed-container" class="space-y-3.5"></div>
+            <div id="feed-container" class="space-y-4"></div>
         </section>
     </div>
 
-    <!-- Botón Flotante Circular (🥔) tono crema clarito -->
+    <!-- Botón Flotante (🥔) -->
     <button onclick="openPatateoModal()" aria-label="Registrar Patateo"
-        class="fixed bottom-20 md:bottom-7 right-4 md:right-7 z-40 w-14 h-14 rounded-full bg-[#f9edd2] hover:bg-[#fef3c7] border border-amber-300/80 shadow-lg shadow-amber-900/15 flex items-center justify-center transition active:scale-90 text-3xl">
+        class="fixed bottom-20 md:bottom-7 right-4 md:right-7 z-40 w-14 h-14 rounded-2xl bg-[#f9edd2] hover:bg-[#fef3c7] border border-amber-300/80 text-slate-900 shadow-lg shadow-amber-900/10 flex items-center justify-center transition active:scale-90 text-3xl">
         🥔
     </button>
 
-    <!-- Barra de Navegación Inferior (Móvil) -->
+    <!-- Barra de Navegación Inferior Fija (Móvil) -->
     <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 pt-2 pb-3 flex items-center justify-around shadow-[0_-4px_20px_rgba(15,23,42,0.05)]">
         <button onclick="switchTab('overview')" data-tab="overview" class="nav-tab-mobile active flex flex-col items-center gap-0.5 text-slate-500 flex-1 py-1 transition">
             <div class="mobile-nav-pill px-4 py-1 rounded-full transition">
@@ -282,12 +301,24 @@
         </button>
     </nav>
 
+    <!-- Modal: ¿Quién eres? (Selector de identidad) -->
+    <div id="modal-identity" class="fixed inset-0 z-[55] hidden flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+        <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-slate-200 animate-pop max-h-[85vh] flex flex-col">
+            <div class="text-center mb-4">
+                <div class="text-4xl mb-2">🥔👑</div>
+                <h3 class="font-display text-xl font-bold text-slate-900">¿Quién eres?</h3>
+                <p class="text-xs text-slate-500 mt-1">Elige tu nombre para saber quién chiva cada patateo.</p>
+            </div>
+            <div id="identity-list" class="grid grid-cols-2 gap-2.5 overflow-y-auto pr-1 flex-1"></div>
+        </div>
+    </div>
+
     <!-- Modal: Registrar Patateo -->
     <div id="modal-patateo" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
         <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-slate-200 animate-pop">
             <div class="flex justify-between items-center mb-5">
                 <h3 class="font-display text-xl font-bold text-slate-900 flex items-center gap-2">
-                    <span class="text-2xl">🥔</span> Registrar Patateo
+                    <span class="text-2xl">🥔</span> ¡Nuevo Patateo!
                 </h3>
                 <button onclick="closePatateoModal()" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -295,19 +326,31 @@
             </div>
             <form id="form-patateo" onsubmit="handleAddPatateo(event)" class="space-y-4">
                 <div>
-                    <label for="patateo-member" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">¿Quién ha patateado?</label>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">¿Quién ha patateado?</label>
                     <select id="patateo-member" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 focus:outline-none focus:border-amber-500 focus:bg-white transition">
                         <option value="" disabled selected>Selecciona un amigo...</option>
                     </select>
                 </div>
                 <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nivel del patateo (1 a 5 puntos)</label>
+                    <div class="grid grid-cols-5 gap-2" id="score-picker">
+                        <button type="button" onclick="selectScore(1, this)" class="score-btn active py-2.5 rounded-xl border border-slate-200 bg-slate-50 font-display font-bold text-sm transition">1</button>
+                        <button type="button" onclick="selectScore(2, this)" class="score-btn py-2.5 rounded-xl border border-slate-200 bg-slate-50 font-display font-bold text-sm transition">2</button>
+                        <button type="button" onclick="selectScore(3, this)" class="score-btn py-2.5 rounded-xl border border-slate-200 bg-slate-50 font-display font-bold text-sm transition">3</button>
+                        <button type="button" onclick="selectScore(4, this)" class="score-btn py-2.5 rounded-xl border border-slate-200 bg-slate-50 font-display font-bold text-sm transition">4</button>
+                        <button type="button" onclick="selectScore(5, this)" class="score-btn py-2.5 rounded-xl border border-slate-200 bg-slate-50 font-display font-bold text-sm transition">5</button>
+                    </div>
+                    <p id="score-label" class="text-[11px] text-amber-700 font-medium mt-1.5">Leve: pequeño despiste (1 pt)</p>
+                    <input type="hidden" id="patateo-score" value="1">
+                </div>
+                <div>
                     <label for="patateo-reason" class="block text-xs font-bold uppercase tracking-wider text-amber-700 mb-1.5">Frase o cosa que ha hecho / dicho</label>
-                    <textarea id="patateo-reason" rows="3" maxlength="250" required placeholder="Apunta exactamente la frase mítica o lo que ha pasado..."
+                    <textarea id="patateo-reason" rows="3" maxlength="250" required placeholder="Apunta exactamente la frase mítica o lo que ha hecho..."
                         class="w-full bg-amber-50/40 border-2 border-amber-300 rounded-xl px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-500 focus:bg-white transition resize-none"></textarea>
                 </div>
                 <div class="pt-2 flex gap-3">
                     <button type="button" onclick="closePatateoModal()" class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Cancelar</button>
-                    <button type="submit" id="btn-submit-patateo" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white font-bold text-sm transition shadow-md shadow-orange-500/20">Guardar 🥔</button>
+                    <button type="submit" id="btn-submit-patateo" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white font-bold text-sm transition shadow-lg shadow-amber-500/25">Guardar 🥔</button>
                 </div>
             </form>
         </div>
@@ -326,9 +369,24 @@
             </div>
             <form id="form-member" onsubmit="handleAddMember(event)" class="space-y-4">
                 <div>
-                    <label for="member-name" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nombre o Apodo</label>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nombre o Apodo</label>
                     <input type="text" id="member-name" required maxlength="25" placeholder="Ej: Carlos"
                         class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-500 focus:bg-white transition">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Foto de perfil (opcional)</label>
+                    <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div id="member-photo-preview" class="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-2xl overflow-hidden shrink-0">🥔</div>
+                        <div class="flex-1 min-w-0">
+                            <label for="member-photo-input" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold cursor-pointer transition">
+                                <i data-lucide="camera" class="w-3.5 h-3.5"></i> Subir foto
+                            </label>
+                            <input type="file" id="member-photo-input" accept="image/*" class="hidden" onchange="handlePhotoFileSelect(event, 'member-photo-preview', 'member-photo-data')">
+                            <button type="button" onclick="clearPhotoPreview('member-photo-preview', 'member-photo-data', 'member-emoji', 'member-photo-input')" class="ml-2 text-[11px] font-semibold text-slate-500 hover:text-rose-600 transition">Quitar</button>
+                            <p class="text-[10px] text-slate-400 mt-1">Se recorta y optimiza automáticamente.</p>
+                        </div>
+                    </div>
+                    <input type="hidden" id="member-photo-data" value="">
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Avatar</label>
@@ -357,9 +415,19 @@
             <form id="form-edit-member" onsubmit="handleUpdateMember(event)" class="space-y-4">
                 <input type="hidden" id="edit-member-id">
                 <div>
-                    <label for="edit-member-name" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Nombre o Apodo</label>
-                    <input type="text" id="edit-member-name" required maxlength="25"
-                        class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 focus:outline-none focus:border-amber-500 focus:bg-white transition">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Foto de perfil</label>
+                    <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                        <div id="edit-member-photo-preview" class="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-2xl overflow-hidden shrink-0">🥔</div>
+                        <div class="flex-1 min-w-0">
+                            <label for="edit-member-photo-input" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold cursor-pointer transition">
+                                <i data-lucide="camera" class="w-3.5 h-3.5"></i> Cambiar foto
+                            </label>
+                            <input type="file" id="edit-member-photo-input" accept="image/*" class="hidden" onchange="handlePhotoFileSelect(event, 'edit-member-photo-preview', 'edit-member-photo-data')">
+                            <button type="button" onclick="clearPhotoPreview('edit-member-photo-preview', 'edit-member-photo-data', 'edit-member-emoji', 'edit-member-photo-input')" class="ml-2 text-[11px] font-semibold text-slate-500 hover:text-rose-600 transition">Quitar</button>
+                            <p class="text-[10px] text-slate-400 mt-1">Se recorta y optimiza automáticamente.</p>
+                        </div>
+                    </div>
+                    <input type="hidden" id="edit-member-photo-data" value="">
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Cambiar Avatar</label>
@@ -416,9 +484,20 @@
         let currentUser = null;
         let members = [];
         let patateos = [];
+        let selectedIdentity = null; // { id, name, emoji, photo }
+        const IDENTITY_STORAGE_KEY = 'patateo_identity_id';
         let hasSeededDefaults = false;
         let previousLeaderId = null;
         let pendingDeleteAction = null;
+        let hasPromptedIdentity = false;
+
+        const SCORE_LABELS = {
+            1: 'Leve: pequeño despiste (1 pt)',
+            2: 'Curioso: ya empieza a sonar (2 pts)',
+            3: 'Notable: buen patateo (3 pts)',
+            4: 'Épico: para enmarcar (4 pts)',
+            5: 'Legendario: patateo histórico (5 pts)'
+        };
 
         lucide.createIcons();
         initEmojiPicker();
@@ -518,11 +597,69 @@
             });
         }
 
-        // Helpers de ranking
+        // Helpers de avatar (foto o emoji)
+        function renderAvatarHTML(member, sizeClass = 'w-full h-full', emojiFallback = '🥔') {
+            if (member && member.photo) {
+                return `<img src="${member.photo}" alt="${escapeHTML(member.name || 'Avatar')}" class="${sizeClass} object-cover">`;
+            }
+            return escapeHTML((member && member.emoji) || emojiFallback);
+        }
+
+        function compressImageToDataURL(file, maxSize = 180, quality = 0.78) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('No se pudo leer la imagen.'));
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('Archivo de imagen inválido.'));
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = maxSize;
+                        canvas.height = maxSize;
+                        const ctx = canvas.getContext('2d');
+                        // Recorte cuadrado centrado
+                        const minSide = Math.min(img.width, img.height);
+                        const sx = (img.width - minSide) / 2;
+                        const sy = (img.height - minSide) / 2;
+                        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, maxSize, maxSize);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.src = reader.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        window.handlePhotoFileSelect = async function(event, previewId, hiddenInputId) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            try {
+                const dataUrl = await compressImageToDataURL(file, 180, 0.78);
+                document.getElementById(hiddenInputId).value = dataUrl;
+                const preview = document.getElementById(previewId);
+                preview.innerHTML = `<img src="${dataUrl}" alt="Vista previa" class="w-full h-full object-cover">`;
+                showToast("Foto lista para guardar", "success");
+            } catch (err) {
+                console.error("Error procesando foto:", err);
+                showToast("No se pudo procesar la foto.", "error");
+            }
+        };
+
+        window.clearPhotoPreview = function(previewId, hiddenInputId, emojiInputId, fileInputId) {
+            document.getElementById(hiddenInputId).value = '';
+            const fileInput = document.getElementById(fileInputId);
+            if (fileInput) fileInput.value = '';
+            const emoji = document.getElementById(emojiInputId).value || '🥔';
+            document.getElementById(previewId).textContent = emoji;
+        };
+
+        // --- HELPERS DE ESTADÍSTICAS Y RENDER GLOBAL ---
         function getMemberStats(memberId) {
             const list = patateos.filter(p => p.memberId === memberId);
+            const points = list.reduce((sum, p) => sum + (Number(p.score) || 1), 0);
             return {
                 count: list.length,
+                points,
                 lastPatateo: list[0] || null
             };
         }
@@ -530,12 +667,12 @@
         function getRankedMembers() {
             return members
                 .map(m => ({ ...m, ...getMemberStats(m.id) }))
-                .sort((a, b) => (b.count - a.count) || (a.name || '').localeCompare(b.name || '', 'es', { sensitivity: 'base' }));
+                .sort((a, b) => (b.points - a.points) || (b.count - a.count) || (a.name || '').localeCompare(b.name || '', 'es', { sensitivity: 'base' }));
         }
 
         window.renderAll = function() {
             const ranked = getRankedMembers();
-            const currentLeader = ranked[0] && ranked[0].count > 0 ? ranked[0] : null;
+            const currentLeader = ranked[0] && ranked[0].points > 0 ? ranked[0] : null;
 
             if (currentLeader && previousLeaderId && currentLeader.id !== previousLeaderId) {
                 fireConfetti(true);
@@ -548,36 +685,64 @@
             renderSelectOptions();
             renderFeed();
             lucide.createIcons();
+
+            if (members.length > 0) {
+                const savedId = localStorage.getItem(IDENTITY_STORAGE_KEY);
+                if (savedId) {
+                    const matched = members.find(m => m.id === savedId);
+                    if (matched) {
+                        selectedIdentity = {
+                            id: matched.id,
+                            name: matched.name,
+                            emoji: matched.emoji || '🥔',
+                            photo: matched.photo || ''
+                        };
+                        updateHeaderIdentity();
+                    } else {
+                        localStorage.removeItem(IDENTITY_STORAGE_KEY);
+                        selectedIdentity = null;
+                        updateHeaderIdentity();
+                    }
+                }
+            }
+
+            if (!hasPromptedIdentity && !selectedIdentity && members.length > 0) {
+                hasPromptedIdentity = true;
+                openIdentityModal();
+            }
         };
 
         // --- RENDER: VISIÓN GENERAL ---
         function renderOverview(ranked, leader) {
             const countPill = document.getElementById('hero-count-pill');
             if (leader) {
-                document.getElementById('hero-emoji').textContent = leader.emoji || '🥔';
+                document.getElementById('hero-emoji').innerHTML = renderAvatarHTML(leader);
                 document.getElementById('hero-name').textContent = leader.name;
                 document.getElementById('hero-last-reason').textContent = leader.lastPatateo
                     ? `"${leader.lastPatateo.reason}"`
                     : '"Sin frase registrada"';
-                countPill.textContent = `${leader.count} patateo${leader.count === 1 ? '' : 's'}`;
+                countPill.textContent = `${leader.points} pt${leader.points === 1 ? '' : 's'} · ${leader.count} pat.`;
                 countPill.classList.remove('hidden');
             } else {
-                document.getElementById('hero-emoji').textContent = '❓';
+                document.getElementById('hero-emoji').innerHTML = '❓';
                 document.getElementById('hero-name').textContent = 'Sin trono aún';
                 document.getElementById('hero-last-reason').textContent = '"¡Nadie ha patateado todavía! Pulsa la patata de abajo para empezar."';
                 countPill.classList.add('hidden');
             }
 
-            // Métricas
-            document.getElementById('ov-total-patateos').textContent = patateos.length;
+            // Métricas (puntos totales)
+            const totalPoints = patateos.reduce((sum, p) => sum + (Number(p.score) || 1), 0);
+            document.getElementById('ov-total-patateos').textContent = `${totalPoints} pts`;
             const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-            const weekCount = patateos.filter(p => (p.timestamp || 0) >= weekAgo).length;
-            document.getElementById('ov-week-patateos').textContent = weekCount;
+            const weekPoints = patateos
+                .filter(p => (p.timestamp || 0) >= weekAgo)
+                .reduce((sum, p) => sum + (Number(p.score) || 1), 0);
+            document.getElementById('ov-week-patateos').textContent = `${weekPoints} pts`;
 
             // Podio compacto (2º y 3º puesto; se oculta por completo si está vacío)
             const podiumCard = document.getElementById('podium-card');
             const podiumContainer = document.getElementById('podium-container');
-            const runnersUp = ranked.filter(m => m.count > 0).slice(1, 3);
+            const runnersUp = ranked.filter(m => m.points > 0).slice(1, 3);
 
             if (runnersUp.length === 0) {
                 podiumCard.classList.add('hidden');
@@ -594,15 +759,15 @@
                         <div class="flex items-center justify-between gap-3 p-3 rounded-2xl border ${cardStyle}">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <span class="text-xl shrink-0">${medal}</span>
-                                <div class="w-9 h-9 rounded-xl bg-white border border-black/5 flex items-center justify-center text-xl shrink-0 shadow-sm">
-                                    ${m.emoji || '🥔'}
+                                <div class="w-9 h-9 rounded-xl bg-white border border-black/5 flex items-center justify-center text-xl shrink-0 shadow-sm overflow-hidden">
+                                    ${renderAvatarHTML(m)}
                                 </div>
                                 <div class="min-w-0">
                                     <p class="text-sm font-bold text-slate-900 truncate">${escapeHTML(m.name)}</p>
-                                    <p class="text-[11px] text-slate-500">#${place} puesto</p>
+                                    <p class="text-[11px] text-slate-500">#${place} · ${m.count} pat.</p>
                                 </div>
                             </div>
-                            <span class="font-display font-bold text-lg text-slate-900 shrink-0 pr-1">${m.count}</span>
+                            <span class="font-display font-bold text-lg text-slate-900 shrink-0 pr-1">${m.points} <span class="text-xs font-sans text-slate-500">pts</span></span>
                         </div>
                     `;
                 }).join('');
@@ -624,32 +789,32 @@
                 return;
             }
 
-            const maxCount = Math.max(...ranked.map(m => m.count), 1);
+            const maxPoints = Math.max(...ranked.map(m => m.points), 1);
 
             container.innerHTML = ranked.map((m, idx) => {
-                const isLeader = idx === 0 && m.count > 0;
-                const progress = m.count > 0 ? Math.max((m.count / maxCount) * 100, 5) : 0;
-                const medal = isLeader ? '👑' : (idx === 1 && m.count > 0 ? '🥈' : (idx === 2 && m.count > 0 ? '🥉' : `#${idx + 1}`));
+                const isLeader = idx === 0 && m.points > 0;
+                const progress = m.points > 0 ? Math.max((m.points / maxPoints) * 100, 5) : 0;
+                const medal = isLeader ? '👑' : (idx === 1 && m.points > 0 ? '🥈' : (idx === 2 && m.points > 0 ? '🥉' : `#${idx + 1}`));
 
                 return `
                     <div class="glass-card rounded-2xl p-4 transition hover:border-amber-300 ${isLeader ? 'border-amber-300 bg-gradient-to-r from-amber-50/90 to-white' : ''}">
                         <div class="flex items-center justify-between gap-2.5 mb-2.5">
                             <div class="flex items-center gap-3 min-w-0">
                                 <div class="w-8 text-center font-display font-bold ${isLeader ? 'text-2xl' : 'text-sm text-slate-400'} shrink-0">${medal}</div>
-                                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-2xl shrink-0">
-                                    ${m.emoji || '🥔'}
+                                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-2xl shrink-0 overflow-hidden">
+                                    ${renderAvatarHTML(m)}
                                 </div>
                                 <div class="min-w-0">
                                     <h3 class="font-bold text-slate-900 truncate flex items-center gap-1.5">
                                         <span class="truncate">${escapeHTML(m.name)}</span>
                                         ${isLeader ? '<span class="hidden sm:inline text-[10px] bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full font-bold shrink-0">Mr. Potato</span>' : ''}
                                     </h3>
-                                    <p class="text-xs text-slate-500 font-medium">${m.count} patateo${m.count === 1 ? '' : 's'}</p>
+                                    <p class="text-xs text-slate-500 font-medium">${m.points} pt${m.points === 1 ? '' : 's'} · ${m.count} patateo${m.count === 1 ? '' : 's'}</p>
                                 </div>
                             </div>
 
                             <div class="flex items-center gap-1.5 shrink-0">
-                                <button onclick="quickAddPatateo('${m.id}')" title="Patateo rápido"
+                                <button onclick="quickAddPatateo('${m.id}')" title="Patateo rápido (+1 pt)"
                                     class="px-2.5 py-1.5 rounded-xl bg-[#f9edd2] hover:bg-[#fef3c7] border border-amber-300/80 text-amber-900 text-xs font-bold transition active:scale-90 flex items-center gap-1">
                                     <span>+1</span><span>🥔</span>
                                 </button>
@@ -716,17 +881,26 @@
                 const member = members.find(m => m.id === p.memberId);
                 const mName = member ? member.name : (p.memberName || 'Amigo');
                 const mEmoji = member ? (member.emoji || '🥔') : '🥔';
+                const score = Number(p.score) || 1;
+                const reportedBy = p.reportedByName ? escapeHTML(p.reportedByName) : '';
 
                 return `
                     <div class="glass-card rounded-2xl p-4 sm:p-5 hover:border-amber-300 transition animate-pop">
                         <div class="flex justify-between items-start gap-3 mb-2.5">
                             <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-xl shrink-0">
-                                    ${mEmoji}
+                                <div class="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-xl shrink-0 overflow-hidden">
+                                    ${renderAvatarHTML(member, 'w-full h-full')}
                                 </div>
                                 <div class="min-w-0">
-                                    <p class="font-bold text-slate-900 text-sm truncate">${escapeHTML(mName)}</p>
-                                    <p class="text-[11px] text-slate-400">${formatDateTime(p.timestamp)}</p>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <p class="font-bold text-slate-900 text-sm truncate">${escapeHTML(mName)}</p>
+                                        <span class="inline-flex items-center gap-0.5 text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                                            ${score} pt${score === 1 ? '' : 's'} ${'🥔'.repeat(Math.min(score, 5))}
+                                        </span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">
+                                        ${formatDateTime(p.timestamp)}${reportedBy ? ` · Chivado por <span class="text-slate-600 font-semibold">${reportedBy}</span>` : ''}
+                                    </p>
                                 </div>
                             </div>
                             <button onclick="confirmDeletePatateo('${p.id}')" title="Eliminar patateo"
@@ -747,9 +921,14 @@
         window.handleAddPatateo = async function(e) {
             e.preventDefault();
             if (!db) return showToast("Sin conexión con Firebase.", "error");
+            if (!selectedIdentity) {
+                openIdentityModal();
+                return showToast("Primero elige quién eres.", "info");
+            }
 
             const memberId = document.getElementById('patateo-member').value;
             const reason = document.getElementById('patateo-reason').value.trim();
+            const score = Number(document.getElementById('patateo-score').value) || 1;
             if (!memberId || !reason) return;
 
             const member = members.find(m => m.id === memberId);
@@ -762,11 +941,14 @@
                     memberId,
                     memberName: member ? member.name : 'Amigo',
                     reason,
+                    score,
+                    reportedById: selectedIdentity.id,
+                    reportedByName: selectedIdentity.name,
                     timestamp: Date.now()
                 });
                 closePatateoModal();
-                fireConfetti(false);
-                showToast(`¡Patateo para ${member ? member.name : ''}! 🥔`, "success");
+                fireConfetti(score >= 4);
+                showToast(`¡+${score} pt${score === 1 ? '' : 's'} para ${member ? member.name : ''}! 🥔`, "success");
             } catch (err) {
                 console.error("Error guardando patateo:", err);
                 showToast("Error al guardar en Firebase.", "error");
@@ -778,6 +960,10 @@
 
         window.quickAddPatateo = async function(memberId) {
             if (!db) return showToast("Sin conexión con Firebase.", "error");
+            if (!selectedIdentity) {
+                openIdentityModal();
+                return showToast("Primero elige quién eres.", "info");
+            }
             const member = members.find(m => m.id === memberId);
             if (!member) return;
 
@@ -786,10 +972,13 @@
                     memberId,
                     memberName: member.name,
                     reason: 'Patateo rápido',
+                    score: 1,
+                    reportedById: selectedIdentity.id,
+                    reportedByName: selectedIdentity.name,
                     timestamp: Date.now()
                 });
                 fireConfetti(false);
-                showToast(`¡Patateo rápido para ${member.name}! 🥔`, "success");
+                showToast(`¡+1 pt rápido para ${member.name}! 🥔`, "success");
             } catch (err) {
                 console.error("Error en patateo rápido:", err);
                 showToast("Error al registrar patateo rápido.", "error");
@@ -802,6 +991,7 @@
 
             const name = document.getElementById('member-name').value.trim();
             const emoji = document.getElementById('member-emoji').value;
+            const photo = document.getElementById('member-photo-data').value || '';
             if (!name) return;
 
             const btn = document.getElementById('btn-submit-member');
@@ -809,7 +999,7 @@
             btn.textContent = "Guardando...";
 
             try {
-                await addDoc(membersCol(), { name, emoji, createdAt: Date.now() });
+                await addDoc(membersCol(), { name, emoji, photo, createdAt: Date.now() });
                 closeMemberModal();
                 showToast(`¡${emoji} ${name} añadido!`, "success");
             } catch (err) {
@@ -827,6 +1017,9 @@
             document.getElementById('edit-member-id').value = member.id;
             document.getElementById('edit-member-name').value = member.name;
             document.getElementById('edit-member-emoji').value = member.emoji || '🥔';
+            document.getElementById('edit-member-photo-data').value = member.photo || '';
+            document.getElementById('edit-member-photo-input').value = '';
+            document.getElementById('edit-member-photo-preview').innerHTML = renderAvatarHTML(member);
 
             const container = document.getElementById('edit-emoji-picker');
             container.innerHTML = AVATAR_EMOJIS.map(emoji => `
@@ -846,6 +1039,9 @@
             document.getElementById('edit-member-emoji').value = emoji;
             document.querySelectorAll('.edit-emoji-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
+            if (!document.getElementById('edit-member-photo-data').value) {
+                document.getElementById('edit-member-photo-preview').textContent = emoji;
+            }
         };
 
         window.handleUpdateMember = async function(e) {
@@ -855,6 +1051,7 @@
             const id = document.getElementById('edit-member-id').value;
             const name = document.getElementById('edit-member-name').value.trim();
             const emoji = document.getElementById('edit-member-emoji').value;
+            const photo = document.getElementById('edit-member-photo-data').value || '';
             if (!id || !name) return;
 
             const btn = document.getElementById('btn-submit-edit-member');
@@ -862,7 +1059,11 @@
             btn.textContent = "Guardando...";
 
             try {
-                await updateDoc(doc(db, 'members', id), { name, emoji });
+                await updateDoc(doc(db, 'members', id), { name, emoji, photo });
+                if (selectedIdentity && selectedIdentity.id === id) {
+                    selectedIdentity = { id, name, emoji, photo };
+                    updateHeaderIdentity();
+                }
                 closeEditMemberModal();
                 showToast(`¡Perfil actualizado a ${emoji} ${name}!`, "success");
             } catch (err) {
@@ -904,21 +1105,22 @@
 
         // --- COMPARTIR RESUMEN EN WHATSAPP ---
         window.shareToWhatsApp = function() {
-            const ranked = getRankedMembers().filter(m => m.count > 0);
+            const ranked = getRankedMembers().filter(m => m.points > 0);
             if (ranked.length === 0) {
                 return showToast("Registra algún patateo primero 😉", "info");
             }
+            const totalPoints = patateos.reduce((sum, p) => sum + (Number(p.score) || 1), 0);
             const lines = [
                 '🥔 *RANKING PATATEO TRACKER* 🥔',
                 '',
-                `👑 *Mr. Potato:* ${ranked[0].name} (${ranked[0].count} patateos)`,
+                `👑 *Mr. Potato:* ${ranked[0].name} (${ranked[0].points} pts)`,
                 ''
             ];
             ranked.slice(0, 5).forEach((m, i) => {
                 const icon = i === 0 ? '👑' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i + 1}.`;
-                lines.push(`${icon} ${m.name} — ${m.count} patateo${m.count === 1 ? '' : 's'}`);
+                lines.push(`${icon} ${m.name} — ${m.points} pts (${m.count} pat.)`);
             });
-            lines.push('', `📊 Total del grupo: ${patateos.length} patateos`);
+            lines.push('', `📊 Total del grupo: ${totalPoints} pts (${patateos.length} patateos)`);
 
             const textarea = document.createElement('textarea');
             textarea.value = lines.join('\n');
@@ -947,12 +1149,19 @@
             document.getElementById('member-emoji').value = emoji;
             document.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
+            if (!document.getElementById('member-photo-data').value) {
+                document.getElementById('member-photo-preview').textContent = emoji;
+            }
         };
 
         window.openMemberModal = () => {
             document.getElementById('form-member').reset();
+            document.getElementById('member-photo-data').value = '';
+            document.getElementById('member-photo-input').value = '';
+            document.getElementById('member-photo-preview').textContent = document.getElementById('member-emoji').value || '🥔';
             document.getElementById('modal-member').classList.remove('hidden');
             document.getElementById('member-name').focus();
+            lucide.createIcons();
         };
         window.closeMemberModal = () => document.getElementById('modal-member').classList.add('hidden');
 
@@ -962,9 +1171,62 @@
                 openMemberModal();
                 return;
             }
+            if (!selectedIdentity) {
+                openIdentityModal();
+                return;
+            }
             document.getElementById('form-patateo').reset();
+            selectScore(1, document.querySelector('#score-picker .score-btn'));
             document.getElementById('modal-patateo').classList.remove('hidden');
             lucide.createIcons();
+        };
+        window.closePatateoModal = () => document.getElementById('modal-patateo').classList.add('hidden');
+
+        window.selectScore = (val, btn) => {
+            document.getElementById('patateo-score').value = val;
+            document.querySelectorAll('#score-picker .score-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            const label = document.getElementById('score-label');
+            if (label) label.textContent = SCORE_LABELS[val] || '';
+        };
+
+        window.openIdentityModal = () => {
+            const list = document.getElementById('identity-list');
+            const sorted = [...members].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'es', { sensitivity: 'base' }));
+            list.innerHTML = sorted.map(m => {
+                const isActive = selectedIdentity && selectedIdentity.id === m.id;
+                return `
+                    <button type="button" onclick="setIdentity('${m.id}')"
+                        class="flex items-center gap-2.5 p-3 rounded-2xl border text-left transition active:scale-95 ${isActive ? 'bg-amber-100 border-amber-400 text-amber-900 font-bold' : 'bg-slate-50 hover:bg-amber-50 border-slate-200 text-slate-800'}">
+                        <div class="w-8 h-8 rounded-lg bg-white border border-black/5 flex items-center justify-center text-xl shrink-0 overflow-hidden">${renderAvatarHTML(m)}</div>
+                        <span class="text-sm font-semibold truncate">${escapeHTML(m.name)}</span>
+                    </button>`;
+            }).join('');
+            document.getElementById('modal-identity').classList.remove('hidden');
+        };
+
+        function updateHeaderIdentity() {
+            const el = document.getElementById('header-identity-emoji');
+            if (selectedIdentity && selectedIdentity.photo) {
+                el.innerHTML = `<img src="${selectedIdentity.photo}" alt="${escapeHTML(selectedIdentity.name)}" class="w-5 h-5 rounded-full object-cover">`;
+            } else {
+                el.textContent = (selectedIdentity && selectedIdentity.emoji) || '👤';
+            }
+            document.getElementById('header-identity-name').textContent = (selectedIdentity && selectedIdentity.name) || '¿Quién eres?';
+        }
+
+        window.setIdentity = (memberId) => {
+            const member = members.find(m => m.id === memberId);
+            if (!member) return;
+            selectedIdentity = { id: member.id, name: member.name, emoji: member.emoji || '🥔', photo: member.photo || '' };
+            try {
+                localStorage.setItem(IDENTITY_STORAGE_KEY, member.id);
+            } catch (err) {
+                console.warn("No se pudo guardar la identidad en localStorage:", err);
+            }
+            updateHeaderIdentity();
+            document.getElementById('modal-identity').classList.add('hidden');
+            showToast(`¡Hola, ${selectedIdentity.name}!`, 'success');
         };
         window.closePatateoModal = () => document.getElementById('modal-patateo').classList.add('hidden');
 
