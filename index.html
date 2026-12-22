@@ -104,19 +104,19 @@
                 Patateo Tracker
             </h1>
 
-            <div class="flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-end">
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-center sm:justify-end">
                 <button onclick="openIdentityModal()" id="btn-identity"
-                    class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
+                    class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95 whitespace-nowrap shrink-0">
                     <span id="header-identity-emoji">👤</span>
                     <span id="header-identity-name" class="max-w-[90px] truncate">¿Quién eres?</span>
                 </button>
                 <button onclick="shareToWhatsApp()"
-                    class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-semibold transition active:scale-95">
+                    class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-semibold transition active:scale-95 whitespace-nowrap shrink-0">
                     <i data-lucide="share-2" class="w-4 h-4"></i>
                     <span>WhatsApp</span>
                 </button>
                 <button onclick="openMemberModal()"
-                    class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
+                    class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95 whitespace-nowrap shrink-0">
                     <i data-lucide="user-plus" class="w-4 h-4 text-orange-500"></i>
                     <span>+ Amigo</span>
                 </button>
@@ -148,6 +148,10 @@
                 <i data-lucide="scroll-text" class="w-4 h-4"></i>
                 <span>Muro de la Vergüenza</span>
             </button>
+            <button onclick="switchTab('stats')" data-tab="stats" class="nav-tab-desktop flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold border border-transparent text-slate-600 hover:text-slate-900 transition">
+                <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                <span>Estadísticas</span>
+            </button>
         </nav>
 
         <!-- ========================================= -->
@@ -157,12 +161,13 @@
 
             <!-- 1. Tarjeta Protagonista: Mr. Potato -->
             <div class="glass-card rounded-3xl p-6 sm:p-7 relative overflow-hidden border border-amber-300/90 bg-gradient-to-br from-amber-100/80 via-white to-pink-50/70 shadow-lg shadow-amber-500/10">
-                <div class="absolute -right-6 -top-8 text-[120px] sm:text-[140px] opacity-15 pointer-events-none select-none rotate-12">👑</div>
+                <img src="patata-victoria.png" alt="" onerror="this.style.display='none'"
+                    class="absolute -right-2 -top-2 w-28 h-28 sm:w-36 sm:h-36 object-contain opacity-25 pointer-events-none select-none rotate-6">
                 <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5 relative z-10">
                     <div class="relative shrink-0">
                         <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-br from-amber-400 via-orange-400 to-pink-400 p-1 shadow-lg shadow-orange-500/20 animate-float">
-                            <div id="hero-emoji" class="w-full h-full rounded-[20px] bg-white flex items-center justify-center text-5xl sm:text-6xl overflow-hidden">
-                                ❓
+                            <div id="hero-emoji" class="w-full h-full rounded-[20px] bg-white flex items-center justify-center text-5xl sm:text-6xl overflow-hidden p-1">
+                                <img src="patata-base.png" alt="Mr. Potato" class="w-full h-full object-contain" onerror="this.outerHTML='❓'">
                             </div>
                         </div>
                         <div class="absolute -top-3 -right-2 text-3xl drop-shadow-sm">👑</div>
@@ -190,7 +195,7 @@
             <div id="podium-card" class="glass-card rounded-3xl p-4 sm:p-5 hidden">
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="font-display text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-                        <span>🏆</span> Podio
+                        <img src="patata-podio.png" alt="Podio" class="w-7 h-7 object-contain" onerror="this.outerHTML='<span>🏆</span>'"> Podio
                     </h3>
                     <button onclick="switchTab('ranking')" class="text-xs font-semibold text-orange-600 hover:text-orange-700 flex items-center gap-0.5 transition">
                         Ver ranking <i data-lucide="chevron-right" class="w-4 h-4"></i>
@@ -208,7 +213,8 @@
                             <i data-lucide="flame" class="w-4 h-4"></i>
                         </span>
                     </div>
-                    <p id="ov-total-patateos" class="font-display text-2xl sm:text-3xl font-bold text-slate-900">0</p>
+                    <p id="ov-total-points" class="font-display text-2xl sm:text-3xl font-bold text-slate-900">0 pts</p>
+                    <p id="ov-total-count" class="text-xs font-medium text-slate-500 mt-0.5">0 patateos</p>
                 </div>
 
                 <div class="glass-card rounded-2xl p-4 sm:p-5">
@@ -218,7 +224,8 @@
                             <i data-lucide="calendar-days" class="w-4 h-4"></i>
                         </span>
                     </div>
-                    <p id="ov-week-patateos" class="font-display text-2xl sm:text-3xl font-bold text-slate-900">0</p>
+                    <p id="ov-week-points" class="font-display text-2xl sm:text-3xl font-bold text-slate-900">0 pts</p>
+                    <p id="ov-week-count" class="text-xs font-medium text-slate-500 mt-0.5">0 patateos</p>
                 </div>
             </div>
         </section>
@@ -230,9 +237,33 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                     <h2 class="font-display text-2xl font-bold text-slate-900 flex items-center gap-2">
-                        <span>🏆</span> Ranking de la Patata
+                        <img src="patata-podio.png" alt="Ranking" class="w-9 h-9 object-contain shrink-0" onerror="this.outerHTML='<span>🏆</span>'">
+                        <span class="truncate">Ranking de la Patata</span>
                     </h2>
                     <p class="text-xs sm:text-sm text-slate-500">El #1 se corona como el auténtico <strong class="text-amber-600">Mr. Potato</strong>.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <span class="text-xs bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full font-medium shadow-sm whitespace-nowrap shrink-0" id="members-count-badge">0 amigos</span>
+                    <button onclick="openMemberModal()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-800 text-xs font-bold transition whitespace-nowrap shrink-0">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Añadir
+                    </button>
+                </div>
+            </div>
+
+            <div id="ranking-container" class="space-y-3"></div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- PESTAÑA 3: MURO DE LA VERGÜENZA           -->
+        <!-- ========================================= -->
+        <section id="tab-wall" class="tab-panel space-y-5">
+            <div class="flex flex-col gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2 min-w-0">
+                        <img src="patata-muro.png" alt="Muro" class="w-9 h-9 object-contain shrink-0" onerror="this.outerHTML='<span>📜</span>'">
+                        <span class="truncate">Muro de la Vergüenza</span>
+                    </h2>
+                    <span id="wall-count-badge" class="text-xs bg-white border border-slate-200 text-slate-600 px-3 py-1 rounded-full font-medium shadow-sm whitespace-nowrap shrink-0">0 registros</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="text-xs bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full font-medium shadow-sm" id="members-count-badge">0 amigos</span>
@@ -252,7 +283,7 @@
             <div class="flex flex-col gap-3">
                 <div class="flex items-center justify-between">
                     <h2 class="font-display text-2xl font-bold text-slate-900 flex items-center gap-2">
-                        <span>📜</span> Muro de la Vergüenza
+                        <img src="patata-muro.png" alt="Muro" class="w-9 h-9 object-contain" onerror="this.outerHTML='<span>📜</span>'"> Muro de la Vergüenza
                     </h2>
                     <span id="wall-count-badge" class="text-xs bg-white border border-slate-200 text-slate-600 px-3 py-1 rounded-full font-medium shadow-sm">0 registros</span>
                 </div>
@@ -271,12 +302,27 @@
 
             <div id="feed-container" class="space-y-4"></div>
         </section>
+
+        <!-- ========================================= -->
+        <!-- PESTAÑA 4: ESTADÍSTICAS GLOBALES          -->
+        <!-- ========================================= -->
+        <section id="tab-stats" class="tab-panel space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 class="font-display text-2xl font-bold text-slate-900 flex items-center gap-2">
+                        <img src="patata-victoria.png" alt="Estadísticas" class="w-9 h-9 object-contain" onerror="this.outerHTML='<span>📊</span>'"> Estadísticas Globales
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500">El resumen completo del nivel de patateo del grupo.</p>
+                </div>
+            </div>
+            <div id="stats-container" class="space-y-4"></div>
+        </section>
     </div>
 
     <!-- Botón Flotante (🥔) -->
     <button onclick="openPatateoModal()" aria-label="Registrar Patateo"
-        class="fixed bottom-20 md:bottom-7 right-4 md:right-7 z-40 w-14 h-14 rounded-2xl bg-[#f9edd2] hover:bg-[#fef3c7] border border-amber-300/80 text-slate-900 shadow-lg shadow-amber-900/10 flex items-center justify-center transition active:scale-90 text-3xl">
-        🥔
+        class="fixed bottom-20 md:bottom-7 right-4 md:right-7 z-40 w-16 h-16 rounded-2xl bg-[#f9edd2] hover:bg-[#fef3c7] border border-amber-300/80 text-slate-900 shadow-lg shadow-amber-900/15 flex items-center justify-center transition active:scale-90 p-1.5 overflow-hidden text-3xl">
+        <img src="patata-base.png" alt="Registrar patateo" class="w-full h-full object-contain" onerror="if(this.parentElement) this.parentElement.textContent='🥔'">
     </button>
 
     <!-- Barra de Navegación Inferior Fija (Móvil) -->
@@ -299,13 +345,19 @@
             </div>
             <span class="text-[10px] font-semibold">Muro</span>
         </button>
+        <button onclick="switchTab('stats')" data-tab="stats" class="nav-tab-mobile flex flex-col items-center gap-0.5 text-slate-500 flex-1 py-1 transition">
+            <div class="mobile-nav-pill px-4 py-1 rounded-full transition">
+                <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[10px] font-semibold">Stats</span>
+        </button>
     </nav>
 
     <!-- Modal: ¿Quién eres? (Selector de identidad) -->
     <div id="modal-identity" class="fixed inset-0 z-[55] hidden flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
         <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-slate-200 animate-pop max-h-[85vh] flex flex-col">
             <div class="text-center mb-4">
-                <div class="text-4xl mb-2">🥔👑</div>
+                <img src="patata-base.png" alt="Patateo Tracker" class="w-16 h-16 object-contain mx-auto mb-1" onerror="this.style.display='none'">
                 <h3 class="font-display text-xl font-bold text-slate-900">¿Quién eres?</h3>
                 <p class="text-xs text-slate-500 mt-1">Elige tu nombre para saber quién chiva cada patateo.</p>
             </div>
@@ -318,7 +370,7 @@
         <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-slate-200 animate-pop">
             <div class="flex justify-between items-center mb-5">
                 <h3 class="font-display text-xl font-bold text-slate-900 flex items-center gap-2">
-                    <span class="text-2xl">🥔</span> ¡Nuevo Patateo!
+                    <img src="patata-muro.png" alt="Nuevo Patateo" class="w-8 h-8 object-contain" onerror="this.style.display='none'"> ¡Nuevo Patateo!
                 </h3>
                 <button onclick="closePatateoModal()" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -689,6 +741,7 @@
             renderRanking(ranked);
             renderSelectOptions();
             renderFeed();
+            renderStats();
             lucide.createIcons();
 
             if (members.length > 0) {
@@ -729,20 +782,24 @@
                 countPill.textContent = `${leader.points} pt${leader.points === 1 ? '' : 's'} · ${leader.count} pat.`;
                 countPill.classList.remove('hidden');
             } else {
-                document.getElementById('hero-emoji').innerHTML = '❓';
+                document.getElementById('hero-emoji').innerHTML = `<img src="patata-base.png" alt="Sin trono" class="w-full h-full object-contain" onerror="this.outerHTML='❓'">`;
                 document.getElementById('hero-name').textContent = 'Sin trono aún';
                 document.getElementById('hero-last-reason').textContent = '"¡Nadie ha patateado todavía! Pulsa la patata de abajo para empezar."';
                 countPill.classList.add('hidden');
             }
 
-            // Métricas (puntos totales)
+            // Métricas (puntos totales y número de patateos)
             const totalPoints = patateos.reduce((sum, p) => sum + (Number(p.score) || 1), 0);
-            document.getElementById('ov-total-patateos').textContent = `${totalPoints} pts`;
+            const totalCount = patateos.length;
+            document.getElementById('ov-total-points').textContent = `${totalPoints} pt${totalPoints === 1 ? '' : 's'}`;
+            document.getElementById('ov-total-count').textContent = `${totalCount} patateo${totalCount === 1 ? '' : 's'}`;
+
             const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-            const weekPoints = patateos
-                .filter(p => (p.timestamp || 0) >= weekAgo)
-                .reduce((sum, p) => sum + (Number(p.score) || 1), 0);
-            document.getElementById('ov-week-patateos').textContent = `${weekPoints} pts`;
+            const weekList = patateos.filter(p => (p.timestamp || 0) >= weekAgo);
+            const weekPoints = weekList.reduce((sum, p) => sum + (Number(p.score) || 1), 0);
+            const weekCount = weekList.length;
+            document.getElementById('ov-week-points').textContent = `${weekPoints} pt${weekPoints === 1 ? '' : 's'}`;
+            document.getElementById('ov-week-count').textContent = `${weekCount} patateo${weekCount === 1 ? '' : 's'}`;
 
             // Podio compacto (2º y 3º puesto; se oculta por completo si está vacío)
             const podiumCard = document.getElementById('podium-card');
@@ -875,7 +932,9 @@
             if (filtered.length === 0) {
                 container.innerHTML = `
                     <div class="glass-card rounded-2xl p-10 text-center text-slate-500">
-                        <div class="text-4xl mb-2">✨</div>
+                        <div class="text-4xl mb-2">
+                            <img src="patata-muro.png" alt="Sin patateos" class="w-20 h-20 object-contain mx-auto" onerror="if(this.parentElement) this.parentElement.textContent='✨'">
+                        </div>
                         <p class="text-sm font-semibold text-slate-700">No hay patateos todavía</p>
                         <p class="text-xs mt-1">Prueba otro filtro o registra el primero.</p>
                     </div>`;
@@ -921,6 +980,123 @@
             }).join('');
             lucide.createIcons();
         };
+
+        // --- RENDER: ESTADÍSTICAS GLOBALES ---
+        function renderStats() {
+            const container = document.getElementById('stats-container');
+            if (!container) return;
+
+            if (patateos.length === 0) {
+                container.innerHTML = `
+                    <div class="glass-card rounded-2xl p-10 text-center text-slate-500">
+                        <img src="patata-base.png" alt="Sin datos" class="w-16 h-16 object-contain mx-auto mb-2" onerror="this.outerHTML='<div class=\\'text-4xl mb-2\\'>📊</div>'">
+                        <p class="text-sm font-semibold text-slate-700">Aún no hay suficientes datos</p>
+                        <p class="text-xs mt-1">Registra el primer patateo para ver las estadísticas del grupo.</p>
+                    </div>`;
+                return;
+            }
+
+            const totalPoints = patateos.reduce((sum, p) => sum + (Number(p.score) || 1), 0);
+            const avgScore = (totalPoints / patateos.length).toFixed(1);
+
+            // Distribución por puntuación (1 a 5)
+            const scoreDist = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+            patateos.forEach(p => {
+                const s = Math.min(5, Math.max(1, Number(p.score) || 1));
+                scoreDist[s]++;
+            });
+            const maxDist = Math.max(...Object.values(scoreDist), 1);
+
+            // Ranking de chivatos (quién emite más patateos)
+            const reporterMap = {};
+            patateos.forEach(p => {
+                const name = p.reportedByName || 'Anónimo';
+                if (!reporterMap[name]) reporterMap[name] = { name, count: 0, points: 0 };
+                reporterMap[name].count++;
+                reporterMap[name].points += (Number(p.score) || 1);
+            });
+            const topReporters = Object.values(reporterMap).sort((a, b) => b.count - a.count || b.points - a.points);
+            const topReporter = topReporters[0];
+
+            // Mayor patateo histórico
+            const biggest = [...patateos].sort((a, b) => (Number(b.score) || 1) - (Number(a.score) || 1) || (b.timestamp || 0) - (a.timestamp || 0))[0];
+
+            // Día con más actividad
+            const dayNames = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+            const dayCounts = {};
+            patateos.forEach(p => {
+                if (!p.timestamp) return;
+                const d = dayNames[new Date(p.timestamp).getDay()];
+                dayCounts[d] = (dayCounts[d] || 0) + 1;
+            });
+            const busiestDay = Object.entries(dayCounts).sort((a, b) => b[1] - a[1])[0];
+
+            container.innerHTML = `
+                <div class="grid grid-cols-2 lg:grid-cols-3 gap-3">
+                    <div class="glass-card rounded-2xl p-4 relative overflow-hidden">
+                        <img src="patata-delator.png" alt="" onerror="this.style.display='none'"
+                            class="absolute -right-2 -bottom-2 w-16 h-16 object-contain opacity-25 pointer-events-none select-none">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 relative z-10">Mayor delator</p>
+                        <p class="font-display text-xl sm:text-2xl font-bold text-slate-900 mt-1 truncate relative z-10">${escapeHTML(topReporter ? topReporter.name : '-')}</p>
+                        <p class="text-[11px] text-slate-500 relative z-10">${topReporter ? `${topReporter.count} delaci${topReporter.count === 1 ? 'ón' : 'ones'}` : ''}</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-4">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Día más movido</p>
+                        <p class="font-display text-xl sm:text-2xl font-bold text-pink-600 mt-1">${busiestDay ? busiestDay[0] : '-'}</p>
+                        <p class="text-[11px] text-slate-500">${busiestDay ? `${busiestDay[1]} patateo${busiestDay[1] === 1 ? '' : 's'}` : ''}</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-4 col-span-2 lg:col-span-1">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Récord individual</p>
+                        <p class="font-display text-2xl sm:text-3xl font-bold text-orange-600 mt-1">${Number(biggest.score) || 1} <span class="text-sm font-sans text-slate-500">pts</span></p>
+                        <p class="text-[11px] text-slate-500 truncate">${escapeHTML(biggest.memberName || 'Amigo')}</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="glass-card rounded-3xl p-5">
+                        <h3 class="font-display text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                            <span>🥔</span> Distribución por gravedad
+                        </h3>
+                        <div class="space-y-3">
+                            ${[5, 4, 3, 2, 1].map(score => {
+                                const count = scoreDist[score];
+                                const pct = Math.round((count / patateos.length) * 100);
+                                const width = count > 0 ? Math.max((count / maxDist) * 100, 6) : 0;
+                                return `
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-14 text-xs font-bold text-amber-800 shrink-0">${score} pt${score === 1 ? '' : 's'}</span>
+                                        <div class="flex-1 h-5 bg-slate-100 rounded-full overflow-hidden">
+                                            <div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-500" style="width: ${width}%"></div>
+                                        </div>
+                                        <span class="w-16 text-right text-xs font-semibold text-slate-600 shrink-0">${count} (${pct}%)</span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <div class="glass-card rounded-3xl p-5">
+                        <h3 class="font-display text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                            <img src="patata-delator.png" alt="Delatores" class="w-8 h-8 object-contain" onerror="this.outerHTML='<span>🕵️</span>'"> Delatores de patatas
+                        </h3>
+                        <div class="space-y-2.5">
+                            ${topReporters.slice(0, 5).map((r, i) => `
+                                <div class="flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        <span class="w-6 text-center font-display font-bold text-sm text-slate-400">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`}</span>
+                                        <span class="font-bold text-slate-900 text-sm truncate">${escapeHTML(r.name)}</span>
+                                    </div>
+                                    <div class="text-right shrink-0">
+                                        <span class="text-xs font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">${r.count} pat.</span>
+                                        <span class="text-[11px] text-slate-500 ml-1">${r.points} pts</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
 
         // --- ACCIONES EN FIRESTORE ---
         window.handleAddPatateo = async function(e) {
